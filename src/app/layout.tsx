@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Packora | Custom carton quotes",
   description:
     "Design made-to-measure cartons, preview them in 3D, and request a quote. باكورا لتصميم علب الكرتون وطلب عرض السعر.",
-  icons: { icon: "/logo.svg" },
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/logo.svg` },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
