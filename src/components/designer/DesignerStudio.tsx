@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { Dieline } from "@/components/designer/Dieline";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { QuoteForm } from "@/components/quote/QuoteForm";
-import { BoxViewer } from "@/components/three/BoxViewer";
+import { BoxViewer, type BoxViewerHandle, type ViewerView } from "@/components/three/BoxViewer";
 import {
   BOARD_COLORS,
   DEFAULT_DESIGN,
@@ -40,13 +40,16 @@ function readStoredDesign(): Partial<DesignState> {
 export function DesignerStudio() {
   const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const searchParams = useSearchParams();
-  if (!ready) return <div className="container-shell py-16">Loading…</div>;
+  const { t } = useLocale();
+  if (!ready) return <div className="container-shell py-16">{t.loading}</div>;
   return <DesignerStudioReady key={searchParams.toString()} />;
 }
 
 function DesignerStudioReady() {
   const { t, locale } = useLocale();
   const searchParams = useSearchParams();
+  const viewerRef = useRef<BoxViewerHandle>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [design, setDesign] = useState<DesignState>(() => ({
     ...DEFAULT_DESIGN,
@@ -54,7 +57,15 @@ function DesignerStudioReady() {
     ...parseDesignParams(searchParams),
   }));
   const [open, setOpen] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [showDieline, setShowDieline] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [showDimensions, setShowDimensions] = useState(true);
+  const [showEdges, setShowEdges] = useState(true);
+  const [exploded, setExploded] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
+  const [wireframe, setWireframe] = useState(false);
+  const [darkBg, setDarkBg] = useState(false);
   const [notice, setNotice] = useState("");
 
   const update = (patch: Partial<DesignState>) => {
@@ -62,6 +73,12 @@ function DesignerStudioReady() {
   };
 
   const summary = useMemo(() => designSummary(design, locale), [design, locale]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setOpen((value) => !value), 1600);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
   const saveDraft = () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(design));
@@ -74,14 +91,14 @@ function DesignerStudioReady() {
     setNotice(t.shared);
   };
 
-  const download = () => {
-    const canvas = document.querySelector("canvas");
-    if (!(canvas instanceof HTMLCanvasElement)) return;
-    const link = document.createElement("a");
-    link.href = canvas.toDataURL("image/png");
-    link.download = "packora-preview.png";
-    link.click();
+  const toggleFullscreen = async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await stage.requestFullscreen();
   };
+
+  const setView = (view: ViewerView) => viewerRef.current?.setView(view);
 
   return (
     <div className="container-shell grid gap-6 py-10">
@@ -108,30 +125,90 @@ function DesignerStudioReady() {
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="card p-4">
-          <div className="mb-3 flex flex-wrap gap-2">
-            <button className="btn btn-ghost min-h-10" type="button" onClick={() => setShowDieline(false)}>
-              {t.model}
-            </button>
-            <button className="btn btn-ghost min-h-10" type="button" onClick={() => setShowDieline(true)}>
-              {t.dieline}
-            </button>
-            <button className="btn btn-ghost min-h-10" type="button" onClick={() => setOpen((value) => !value)}>
-              {open ? t.closeBox : t.openBox}
-            </button>
+          <div ref={stageRef} className="viewer-stage grid gap-3">
+            <div className="flex flex-wrap gap-2">
+              <button className="btn btn-ghost tool-btn" type="button" onClick={() => setShowDieline(false)}>
+                {t.model}
+              </button>
+              <button className="btn btn-ghost tool-btn" type="button" onClick={() => setShowDieline(true)}>
+                {t.dieline}
+              </button>
+              <button
+                className="btn btn-ghost tool-btn"
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  setOpen((value) => !value);
+                }}
+              >
+                {open ? t.closeBox : t.openBox}
+              </button>
+              <ToolToggle pressed={playing} label={t.tools.playOpen} onClick={() => setPlaying((value) => !value)} />
+            </div>
+
+            {showDieline ? null : (
+              <div className="flex flex-wrap gap-2">
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => viewerRef.current?.zoomIn()}>
+                  {t.tools.zoomIn}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => viewerRef.current?.zoomOut()}>
+                  {t.tools.zoomOut}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => viewerRef.current?.resetView()}>
+                  {t.tools.resetView}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => setView("iso")}>
+                  {t.tools.viewIso}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => setView("front")}>
+                  {t.tools.viewFront}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => setView("side")}>
+                  {t.tools.viewSide}
+                </button>
+                <button className="btn btn-ghost tool-btn" type="button" onClick={() => setView("top")}>
+                  {t.tools.viewTop}
+                </button>
+                <ToolToggle pressed={autoRotate} label={t.tools.autoRotate} onClick={() => setAutoRotate((value) => !value)} />
+                <ToolToggle pressed={showDimensions} label={t.tools.dimensions} onClick={() => setShowDimensions((value) => !value)} />
+                <ToolToggle pressed={showEdges} label={t.tools.edges} onClick={() => setShowEdges((value) => !value)} />
+                <ToolToggle pressed={exploded} label={t.tools.exploded} onClick={() => setExploded((value) => !value)} />
+                <ToolToggle pressed={showGrid} label={t.tools.grid} onClick={() => setShowGrid((value) => !value)} />
+                <ToolToggle pressed={wireframe} label={t.tools.wireframe} onClick={() => setWireframe((value) => !value)} />
+                <ToolToggle pressed={darkBg} label={t.tools.background} onClick={() => setDarkBg((value) => !value)} />
+                <button className="btn btn-ghost tool-btn" type="button" onClick={toggleFullscreen}>
+                  {t.tools.fullscreen}
+                </button>
+              </div>
+            )}
+
+            {showDieline ? (
+              <Dieline kind={design.kind} length={design.length} width={design.width} height={design.height} />
+            ) : (
+              <BoxViewer
+                ref={viewerRef}
+                kind={design.kind}
+                length={design.length}
+                width={design.width}
+                height={design.height}
+                color={BOARD_COLORS[design.board]}
+                flute={design.flute}
+                open={open}
+                autoRotate={autoRotate}
+                logoDataUrl={design.logoDataUrl}
+                showDimensions={showDimensions}
+                showEdges={showEdges}
+                exploded={exploded}
+                showGrid={showGrid}
+                wireframe={wireframe}
+                background={darkBg ? "dark" : "studio"}
+                locale={locale}
+                className="viewer-canvas h-[320px] w-full overflow-hidden rounded-[24px] md:h-[420px]"
+              />
+            )}
+            {showDieline ? null : <p className="text-sm text-[var(--muted)]">{t.tools.hint}</p>}
           </div>
-          {showDieline ? (
-            <Dieline kind={design.kind} length={design.length} width={design.width} height={design.height} />
-          ) : (
-            <BoxViewer
-              kind={design.kind}
-              length={design.length}
-              width={design.width}
-              height={design.height}
-              color={BOARD_COLORS[design.board]}
-              open={open}
-              logoDataUrl={design.logoDataUrl}
-            />
-          )}
+
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn btn-ghost min-h-10" type="button" onClick={() => setDesign(DEFAULT_DESIGN)}>
               {t.reset}
@@ -142,7 +219,11 @@ function DesignerStudioReady() {
             <button className="btn btn-ghost min-h-10" type="button" onClick={share}>
               {t.share}
             </button>
-            <button className="btn btn-ghost min-h-10" type="button" onClick={download}>
+            <button
+              className="btn btn-ghost min-h-10"
+              type="button"
+              onClick={() => viewerRef.current?.download()}
+            >
               {t.download}
             </button>
           </div>
@@ -299,6 +380,22 @@ function DesignerStudioReady() {
         </section>
       </div>
     </div>
+  );
+}
+
+function ToolToggle({
+  pressed,
+  label,
+  onClick,
+}: {
+  pressed: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button className="btn btn-ghost tool-btn" type="button" aria-pressed={pressed} onClick={onClick}>
+      {label}
+    </button>
   );
 }
 

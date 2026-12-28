@@ -149,3 +149,24 @@ textarea {
   text-transform: uppercase;
   font-size: 0.78rem;
 }
+
+.tool-btn {
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.tool-btn[aria-pressed="true"] {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+
+.viewer-stage:fullscreen {
+  background: var(--paper);
+  padding: 1rem;
+}
+
+.viewer-stage:fullscreen .viewer-canvas {
+  height: calc(100vh - 11rem);
+}
