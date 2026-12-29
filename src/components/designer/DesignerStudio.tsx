@@ -87,7 +87,7 @@ function DesignerStudioReady() {
   };
 
   const share = async () => {
-    const url = `${window.location.origin}/designer?${designToQuery(design)}`;
+    const url = `${window.location.origin}${window.location.pathname}?${designToQuery(design)}`;
     await navigator.clipboard.writeText(url);
     setNotice(t.shared);
   };
