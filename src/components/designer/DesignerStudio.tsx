@@ -11,6 +11,7 @@ import {
   DEFAULT_DESIGN,
   FLUTES,
   PRESET_SIZES,
+  SIZE_LIMITS,
   clampSize,
   designSummary,
   designToQuery,
@@ -246,17 +247,14 @@ function DesignerStudioReady() {
           {step === 1 ? (
             <div className="grid gap-4">
               <p className="font-black">{t.sizeLabel}</p>
+              <p className="text-sm text-[var(--muted)]">{t.sizeHint}</p>
               {(["length", "width", "height"] as const).map((key) => (
-                <label key={key} className="field">
-                  <span>{t[key]}</span>
-                  <input
-                    type="number"
-                    min={8}
-                    max={120}
-                    value={design[key]}
-                    onChange={(event) => update({ [key]: clampSize(Number(event.target.value)) })}
-                  />
-                </label>
+                <SizeField
+                  key={key}
+                  label={t[key]}
+                  value={design[key]}
+                  onCommit={(value) => update({ [key]: value })}
+                />
               ))}
               <div>
                 <p className="mb-2 text-sm font-bold">{t.presets}</p>
@@ -380,6 +378,62 @@ function DesignerStudioReady() {
         </section>
       </div>
     </div>
+  );
+}
+
+function normalizeDigits(value: string) {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1776))
+    .replace(/[^\d]/g, "");
+}
+
+function SizeField({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: number;
+  onCommit: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusedRef.current) setDraft(String(value));
+  }, [value]);
+
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        value={draft}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
+        onChange={(event) => {
+          const next = normalizeDigits(event.target.value);
+          setDraft(next);
+          if (next === "") return;
+          const parsed = Number(next);
+          if (parsed >= SIZE_LIMITS.min && parsed <= SIZE_LIMITS.max) onCommit(parsed);
+        }}
+        onBlur={() => {
+          focusedRef.current = false;
+          if (draft === "") {
+            setDraft(String(value));
+            return;
+          }
+          const next = clampSize(Number(draft));
+          setDraft(String(next));
+          onCommit(next);
+        }}
+      />
+    </label>
   );
 }
 
