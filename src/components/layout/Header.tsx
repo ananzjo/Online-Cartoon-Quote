@@ -16,6 +16,7 @@ const links = [
   ["/faq", "faq"],
   ["/blog", "blog"],
   ["/contact", "contact"],
+  ["/requests", "requests"],
 ] as const;
 
 const desktopLinks = links.filter(([href]) =>

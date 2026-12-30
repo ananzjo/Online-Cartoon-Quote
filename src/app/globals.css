@@ -170,3 +170,50 @@ textarea {
 .viewer-stage:fullscreen .viewer-canvas {
   height: calc(100vh - 11rem);
 }
+
+.designer-preview {
+  position: sticky;
+  top: 5.5rem;
+  z-index: 20;
+  align-self: start;
+}
+
+.designer-canvas-stick {
+  background: white;
+}
+
+.whatsapp-fab {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  border-radius: 999px;
+  background: #1f6f78;
+  color: white;
+  padding: 0.75rem 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(16, 24, 32, 0.18);
+}
+
+@media (max-width: 1023px) {
+  .designer-left {
+    display: contents;
+  }
+
+  .designer-preview {
+    top: 4.6rem;
+    padding: 0.75rem;
+  }
+
+  .designer-hint {
+    display: none;
+  }
+
+  .designer-canvas-stick .viewer-canvas,
+  .designer-canvas-stick .dieline-svg {
+    height: 180px;
+  }
+}

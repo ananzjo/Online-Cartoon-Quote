@@ -41,11 +41,14 @@ export function HomePage() {
       <section className="container-shell py-8">
         <h2 className="text-3xl font-black">{t.productsTitle}</h2>
         <p className="mt-3 max-w-2xl text-[var(--muted)]">{t.productsBody}</p>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(
             [
               ["/designer?kind=rsc", t.products.rsc],
               ["/designer?kind=mailer", t.products.mailer],
+              ["/designer?kind=tray", t.products.tray],
+              ["/designer?kind=pizza", t.products.pizza],
+              ["/designer?kind=display", t.products.display],
               ["/flexible", t.products.flex],
             ] as const
           ).map(([href, product]) => (

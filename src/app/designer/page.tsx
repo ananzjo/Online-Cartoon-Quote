@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DesignerStudio } from "@/components/designer/DesignerStudio";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata(
+  "مصمّم علب الكرتون | باكورا",
+  "عدّل نوع العلبة والمقاس والفلوت والطباعة، وراجع المجسّم قبل طلب السعر.",
+);
 
 export default function DesignerPage() {
   return (

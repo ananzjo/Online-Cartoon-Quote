@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { LocaleShell } from "@/components/providers/LocaleShell";
 import "./globals.css";
 
@@ -13,7 +14,10 @@ const packora = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Packora | Custom carton quotes",
+  title: {
+    default: "Packora | Custom carton quotes",
+    template: "%s",
+  },
   description:
     "Design made-to-measure cartons, preview them in 3D, and request a quote. باكورا لتصميم علب الكرتون وطلب عرض السعر.",
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/logo.svg` },
@@ -32,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
+            <WhatsAppFab />
           </LocaleShell>
         </Suspense>
       </body>

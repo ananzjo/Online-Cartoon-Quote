@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FlexibleStudio } from "@/components/marketing/FlexibleStudio";
+import { ProductArt } from "@/components/marketing/ProductArt";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { QuoteForm } from "@/components/quote/QuoteForm";
 import { articles } from "@/lib/blog";
@@ -12,10 +13,14 @@ export function ProductsPage() {
   const { t } = useLocale();
   return (
     <PageFrame kicker={t.nav.products} title={t.productsPageTitle} body={t.productsPageBody}>
+      <p className="mb-6 text-sm text-[var(--muted)]">{t.galleryBody}</p>
       <div className="grid gap-5 md:grid-cols-3">
-        <ProductCard href="/designer?kind=rsc" title={t.products.rsc.title} body={t.products.rsc.body} cta={t.products.rsc.cta} />
-        <ProductCard href="/designer?kind=mailer" title={t.products.mailer.title} body={t.products.mailer.body} cta={t.products.mailer.cta} />
-        <ProductCard href="/flexible" title={t.products.flex.title} body={t.products.flex.body} cta={t.products.flex.cta} />
+        <ProductCard kind="rsc" href="/designer?kind=rsc" title={t.products.rsc.title} body={t.products.rsc.body} cta={t.products.rsc.cta} />
+        <ProductCard kind="mailer" href="/designer?kind=mailer" title={t.products.mailer.title} body={t.products.mailer.body} cta={t.products.mailer.cta} />
+        <ProductCard kind="tray" href="/designer?kind=tray" title={t.products.tray.title} body={t.products.tray.body} cta={t.products.tray.cta} />
+        <ProductCard kind="pizza" href="/designer?kind=pizza" title={t.products.pizza.title} body={t.products.pizza.body} cta={t.products.pizza.cta} />
+        <ProductCard kind="display" href="/designer?kind=display" title={t.products.display.title} body={t.products.display.body} cta={t.products.display.cta} />
+        <ProductCard kind="flex" href="/flexible" title={t.products.flex.title} body={t.products.flex.body} cta={t.products.flex.cta} />
       </div>
     </PageFrame>
   );
@@ -128,7 +133,7 @@ export function ArticlePage({ slug }: { slug: string }) {
   const article = articles.find((item) => item.slug === slug);
   if (!article) return null;
   return (
-    <PageFrame kicker="Packora" title={article.title[locale]} body={article.excerpt[locale]}>
+    <PageFrame kicker={locale === "ar" ? "المدونة" : "Journal"} title={article.title[locale]} body={article.excerpt[locale]}>
       <div className="card grid gap-4 p-6 leading-8">
         {article.body[locale].map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
@@ -160,11 +165,13 @@ function PageFrame({
 }
 
 function ProductCard({
+  kind,
   href,
   title,
   body,
   cta,
 }: {
+  kind: "rsc" | "mailer" | "tray" | "pizza" | "display" | "flex";
   href: string;
   title: string;
   body: string;
@@ -172,6 +179,7 @@ function ProductCard({
 }) {
   return (
     <article className="card flex flex-col p-6">
+      <ProductArt kind={kind} />
       <h2 className="text-2xl font-black">{title}</h2>
       <p className="mt-3 flex-1 leading-7 text-[var(--muted)]">{body}</p>
       <Link href={href} className="btn btn-ghost mt-6">

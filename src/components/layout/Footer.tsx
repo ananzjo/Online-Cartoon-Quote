@@ -20,6 +20,7 @@ export function Footer() {
           <Link href="/flexible">{t.nav.flexible}</Link>
           <Link href="/products">{t.nav.products}</Link>
           <Link href="/blog">{t.nav.blog}</Link>
+          <Link href="/requests">{t.nav.requests}</Link>
         </div>
         <div className="grid gap-2 text-sm">
           <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>

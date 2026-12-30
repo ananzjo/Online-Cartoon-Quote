@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { FLUTES, type BoxKind, type FluteId, type Locale } from "@/lib/carton";
+import { FLUTES, type BoxKind, type FluteId, type Locale, type PrintFace } from "@/lib/carton";
 
 export type ViewerView = "iso" | "front" | "side" | "top";
 
@@ -32,6 +32,10 @@ type BoxViewerProps = {
   wireframe?: boolean;
   background?: "studio" | "dark";
   locale?: Locale;
+  printFace?: PrintFace;
+  logoScale?: number;
+  logoX?: number;
+  logoY?: number;
   className?: string;
 };
 
@@ -53,6 +57,10 @@ type ViewerState = Required<
     | "wireframe"
     | "background"
     | "locale"
+    | "printFace"
+    | "logoScale"
+    | "logoX"
+    | "logoY"
   >
 > & { logoDataUrl?: string | null };
 
@@ -74,6 +82,10 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
     wireframe = false,
     background = "studio",
     locale = "ar",
+    printFace = "front",
+    logoScale = 0.55,
+    logoX = 0,
+    logoY = 0,
     className,
   },
   ref,
@@ -97,6 +109,10 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
     wireframe,
     background,
     locale,
+    printFace,
+    logoScale,
+    logoX,
+    logoY,
   });
 
   useEffect(() => {
@@ -117,6 +133,10 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
       wireframe,
       background,
       locale,
+      printFace,
+      logoScale,
+      logoX,
+      logoY,
     };
   }, [
     kind,
@@ -135,6 +155,10 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
     wireframe,
     background,
     locale,
+    printFace,
+    logoScale,
+    logoX,
+    logoY,
   ]);
 
   useImperativeHandle(ref, () => ({
@@ -247,7 +271,7 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
         disposeObject(child);
       }
       const current = stateRef.current;
-      root.add(current.kind === "mailer" ? createMailer(current) : createRsc(current));
+      root.add(createModel(current));
     };
 
     const animate = () => {
@@ -288,6 +312,10 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
         current.flute,
         current.locale,
         current.logoDataUrl ?? "",
+        current.printFace,
+        current.logoScale,
+        current.logoX,
+        current.logoY,
       ].join("|");
       if (mount.dataset.signature !== signature) {
         mount.dataset.signature = signature;
@@ -316,6 +344,19 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
   );
 });
 
+function createModel(state: ViewerState) {
+  if (state.kind === "mailer" || state.kind === "pizza") return createMailer(state);
+  if (state.kind === "tray") return createTray(state);
+  if (state.kind === "display") return createDisplay(state);
+  return createRsc(state);
+}
+
+function faceMaterial(state: ViewerState, face: PrintFace, fallback: THREE.Material) {
+  if (!state.logoDataUrl) return fallback;
+  if (state.printFace !== face) return fallback;
+  return logoBoardMaterial(state.color, state.logoDataUrl, state.logoScale, state.logoX, state.logoY);
+}
+
 function createRsc(state: ViewerState) {
   const group = new THREE.Group();
   const scale = 2.3 / Math.max(state.length, state.width, state.height);
@@ -325,18 +366,16 @@ function createRsc(state: ViewerState) {
   const thickness = boardThickness(state, scale);
   const material = boardMaterial(state.color);
   const inner = boardMaterial(shade(state.color, -0.08));
-  const logoMaterial = state.logoDataUrl ? logoBoardMaterial(state.color, state.logoDataUrl) : material;
-
   addPanel(group, "bottom", L, thickness, W, 0, thickness / 2, 0, material);
-  addPanel(group, "front", L, H, thickness, 0, H / 2, W / 2, logoMaterial);
-  addPanel(group, "back", L, H, thickness, 0, H / 2, -W / 2, material);
-  addPanel(group, "right", thickness, H, W, L / 2, H / 2, 0, material);
-  addPanel(group, "left", thickness, H, W, -L / 2, H / 2, 0, material);
+  addPanel(group, "front", L, H, thickness, 0, H / 2, W / 2, faceMaterial(state, "front", material));
+  addPanel(group, "back", L, H, thickness, 0, H / 2, -W / 2, faceMaterial(state, "back", material));
+  addPanel(group, "right", thickness, H, W, L / 2, H / 2, 0, faceMaterial(state, "right", material));
+  addPanel(group, "left", thickness, H, W, -L / 2, H / 2, 0, faceMaterial(state, "left", material));
   addPanel(group, "inner-floor", L - thickness * 2, thickness * 0.4, W - thickness * 2, 0, thickness, 0, inner);
   addPanel(group, "glue", thickness * 0.7, H * 0.92, W * 0.18, -L / 2 + thickness, H / 2, 0, inner);
 
   const flapDepth = W / 2;
-  group.add(makeFlap("flap-front", L, flapDepth, 0, H, W / 2, material, "x", -1));
+  group.add(makeFlap("flap-front", L, flapDepth, 0, H, W / 2, faceMaterial(state, "top", material), "x", -1));
   group.add(makeFlap("flap-back", L, flapDepth, 0, H, -W / 2, material, "x", 1));
   group.add(makeFlap("flap-right", flapDepth, W, L / 2, H, 0, material, "z", 1));
   group.add(makeFlap("flap-left", flapDepth, W, -L / 2, H, 0, material, "z", -1));
@@ -354,24 +393,22 @@ function createMailer(state: ViewerState) {
   const scale = 2.3 / Math.max(state.length, state.width, state.height);
   const L = state.length * scale;
   const W = state.width * scale;
-  const H = Math.max(state.height * scale, 0.28);
+  const H = Math.max(state.height * scale * (state.kind === "pizza" ? 0.62 : 1), state.kind === "pizza" ? 0.16 : 0.28);
   const thickness = boardThickness(state, scale);
   const material = boardMaterial(state.color);
   const inner = boardMaterial(shade(state.color, -0.08));
-  const logoMaterial = state.logoDataUrl ? logoBoardMaterial(state.color, state.logoDataUrl) : material;
-
   addPanel(group, "bottom", L, thickness, W, 0, thickness / 2, 0, material);
-  addPanel(group, "front", L, H, thickness, 0, H / 2, W / 2, logoMaterial);
-  addPanel(group, "back", L, H, thickness, 0, H / 2, -W / 2, material);
-  addPanel(group, "right", thickness, H, W, L / 2, H / 2, 0, material);
-  addPanel(group, "left", thickness, H, W, -L / 2, H / 2, 0, material);
+  addPanel(group, "front", L, H, thickness, 0, H / 2, W / 2, faceMaterial(state, "front", material));
+  addPanel(group, "back", L, H, thickness, 0, H / 2, -W / 2, faceMaterial(state, "back", material));
+  addPanel(group, "right", thickness, H, W, L / 2, H / 2, 0, faceMaterial(state, "right", material));
+  addPanel(group, "left", thickness, H, W, -L / 2, H / 2, 0, faceMaterial(state, "left", material));
   addPanel(group, "inner-floor", L - thickness * 2, thickness * 0.4, W - thickness * 2, 0, thickness, 0, inner);
 
   const lid = new THREE.Group();
   lid.name = "mailer-lid";
   lid.position.set(0, H, -W / 2);
   lid.userData.base = { x: 0, y: H, z: -W / 2 };
-  addPanel(lid, "lid-top", L, thickness, W, 0, thickness, W / 2, material);
+  addPanel(lid, "lid-top", L, thickness, W, 0, thickness, W / 2, faceMaterial(state, "top", material));
   addPanel(lid, "lid-front", L, H * 0.72, thickness, 0, -H * 0.28, W, material);
   addPanel(lid, "lock-right", thickness, H * 0.42, W * 0.22, L / 2, -H * 0.18, W * 0.78, material);
   addPanel(lid, "lock-left", thickness, H * 0.42, W * 0.22, -L / 2, -H * 0.18, W * 0.78, material);
@@ -380,6 +417,30 @@ function createMailer(state: ViewerState) {
   group.add(lid);
 
   addDimensions(group, L, W, H, state);
+  return group;
+}
+
+function createTray(state: ViewerState) {
+  const group = new THREE.Group();
+  const scale = 2.3 / Math.max(state.length, state.width, state.height);
+  const L = state.length * scale;
+  const W = state.width * scale;
+  const H = Math.max(state.height * scale, 0.22);
+  const thickness = boardThickness(state, scale);
+  const material = boardMaterial(state.color);
+  addPanel(group, "bottom", L, thickness, W, 0, thickness / 2, 0, material);
+  addPanel(group, "front", L, H, thickness, 0, H / 2, W / 2, faceMaterial(state, "front", material));
+  addPanel(group, "back", L, H, thickness, 0, H / 2, -W / 2, faceMaterial(state, "back", material));
+  addPanel(group, "right", thickness, H, W, L / 2, H / 2, 0, faceMaterial(state, "right", material));
+  addPanel(group, "left", thickness, H, W, -L / 2, H / 2, 0, faceMaterial(state, "left", material));
+  addDimensions(group, L, W, H, state);
+  return group;
+}
+
+function createDisplay(state: ViewerState) {
+  const group = createRsc(state);
+  const front = group.getObjectByName("front");
+  if (front) front.visible = false;
   return group;
 }
 
@@ -416,7 +477,8 @@ function makeFlap(
 function applyOpen(root: THREE.Group, kind: BoxKind, amount: number) {
   const model = root.children[0];
   if (!model) return;
-  if (kind === "mailer") {
+  if (kind === "tray") return;
+  if (kind === "mailer" || kind === "pizza") {
     const lid = model.getObjectByName("mailer-lid");
     if (lid) lid.rotation.x = -amount * 1.9;
     for (const name of ["dust-right", "dust-left"]) {
@@ -564,7 +626,13 @@ function shade(color: string, amount: number) {
   return `#${next.getHexString()}`;
 }
 
-function logoBoardMaterial(color: string, logoDataUrl: string) {
+function logoBoardMaterial(
+  color: string,
+  logoDataUrl: string,
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
@@ -577,8 +645,10 @@ function logoBoardMaterial(color: string, logoDataUrl: string) {
     const image = new Image();
     image.src = logoDataUrl;
     image.onload = () => {
-      const size = 280;
-      ctx.drawImage(image, (512 - size) / 2, (512 - size) / 2, size, size);
+      const size = Math.max(80, Math.min(420, 512 * scale));
+      const x = (512 - size) / 2 + offsetX * 1.6;
+      const y = (512 - size) / 2 + offsetY * 1.6;
+      ctx.drawImage(image, x, y, size, size);
       texture.needsUpdate = true;
     };
   }
