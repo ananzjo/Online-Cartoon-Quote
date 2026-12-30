@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { site } from "@/lib/site";
+import designerLogo from "../../../public/aztechjo-logo.png";
 
 export function Footer() {
   const { t, locale } = useLocale();
@@ -30,6 +32,26 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10 py-4 text-center text-sm text-[#d7cbb8]">
         © 2026 {locale === "ar" ? site.nameAr : site.name} — {t.rights}
+      </div>
+      <div className="border-t border-white/10 py-5">
+        <div className="container-shell flex flex-wrap items-center justify-center gap-4 text-sm">
+          <Image
+            src={designerLogo}
+            alt="AZTECHjo"
+            width={64}
+            height={64}
+            unoptimized
+            className="rounded-xl bg-white"
+          />
+          <div className="grid gap-1">
+            <p className="font-bold">{locale === "ar" ? "تصميم الموقع" : "Website design"}</p>
+            <p>Anan Zitawi</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#d7cbb8]">
+              <a href="tel:+962796397255" dir="ltr">+962 79 639 7255</a>
+              <a href="mailto:ananzjo@aztechjo.com" dir="ltr">ananzjo@aztechjo.com</a>
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );
