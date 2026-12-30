@@ -99,7 +99,7 @@ export function ContactPage() {
           <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
           <p>{locale === "ar" ? site.cityAr : site.cityEn}</p>
-          <a className="btn btn-primary" href={whatsappUrl(locale === "ar" ? "مرحبا، بدي عرض سعر من باكورا" : "Hello, I need a Packora quote")}>
+          <a className="btn btn-primary" href={whatsappUrl(locale === "ar" ? `مرحبا، بدي عرض سعر من ${site.nameAr}` : `Hello, I need a quote from ${site.name}`)}>
             WhatsApp
           </a>
         </aside>

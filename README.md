@@ -1,8 +1,8 @@
-# Packora
+# MSP | Modern Style Pack
 
 Original carton-quote website for Jordan and Palestine. Design a box, preview it in 3D, and send a quote request. Arabic copy uses local Levantine wording.
 
-This project is **not** a copy of any existing factory site. Brand, copy, layout, and contact details are original placeholders.
+Company contact details, minimums, and other factory information are placeholders until confirmed.
 
 ## Run locally
 

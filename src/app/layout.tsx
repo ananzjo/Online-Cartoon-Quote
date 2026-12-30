@@ -15,11 +15,11 @@ const packora = IBM_Plex_Sans_Arabic({
 
 export const metadata: Metadata = {
   title: {
-    default: "Packora | Custom carton quotes",
+    default: "MSP | Modern Style Pack",
     template: "%s",
   },
   description:
-    "Design made-to-measure cartons, preview them in 3D, and request a quote. باكورا لتصميم علب الكرتون وطلب عرض السعر.",
+    "Design made-to-measure cartons, preview them in 3D, and request a quote. الطراز الحديث للتعبئة و التغليف لتصميم علب الكرتون وطلب عرض السعر.",
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/logo.svg` },
 };
 

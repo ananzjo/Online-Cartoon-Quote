@@ -15,8 +15,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) return pageMetadata("المدونة | باكورا", "مقالات عن اختيار الكرتون.");
-  return pageMetadata(`${article.title.ar} | باكورا`, article.excerpt.ar);
+  if (!article) return pageMetadata("المدونة | الطراز الحديث للتعبئة و التغليف", "مقالات عن اختيار الكرتون.");
+  return pageMetadata(`${article.title.ar} | الطراز الحديث للتعبئة و التغليف`, article.excerpt.ar);
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

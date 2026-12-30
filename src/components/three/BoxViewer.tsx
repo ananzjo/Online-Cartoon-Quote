@@ -242,7 +242,7 @@ export const BoxViewer = forwardRef<BoxViewerHandle, BoxViewerProps>(function Bo
       download: () => {
         const link = document.createElement("a");
         link.href = renderer.domElement.toDataURL("image/png");
-        link.download = "packora-preview.png";
+        link.download = "msp-preview.png";
         link.click();
       },
     };

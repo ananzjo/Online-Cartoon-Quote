@@ -3,7 +3,7 @@ import { HomePage } from "@/components/marketing/HomePage";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(
-  "باكورا | تصميم علب الكرتون وطلب السعر",
+  "الطراز الحديث للتعبئة و التغليف | تصميم علب الكرتون وطلب السعر",
   "صمّم علبة الكرتون، شوفها مجسّمة، وبعدين اطلب عرض السعر.",
 );
 

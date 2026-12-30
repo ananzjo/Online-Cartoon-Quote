@@ -37,7 +37,7 @@ export function QuoteForm({
 
   const summary = useMemo(() => {
     const lines = [
-      locale === "ar" ? "طلب عرض سعر من باكورا" : "Packora quote request",
+      locale === "ar" ? `طلب عرض سعر من ${site.nameAr}` : `${site.name} quote request`,
       orderId ? `${t.orderId}: ${orderId}` : "",
       design ? designSummary(design, locale) : "",
       ...extraLines,

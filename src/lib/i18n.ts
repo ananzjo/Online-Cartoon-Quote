@@ -9,7 +9,7 @@ export const copy = {
       designer: "المصمم",
       products: "المنتجات",
       flexible: "الكرتون المرن",
-      about: "عن باكورا",
+      about: "عن الشركة",
       how: "طريقة الطلب",
       faq: "الأسئلة",
       blog: "المدونة",
@@ -21,7 +21,7 @@ export const copy = {
     heroKicker: "تغليف حسب الطلب للأردن وفلسطين",
     heroTitle: "صمّم الكرتونة، شوفها مجسّمة، وبعدين اطلب السعر.",
     heroBody:
-      "باكورا بتجهّز علب شحن وعلب بقفل ذاتي وصواني وعلب بيتزا وعلب عرض وكرتون مرن. بتدخل المقاس، بتراجع الخامة والطباعة على المعاينة، وفريق المبيعات برد بعرض سعر بعد مراجعة المواصفات.",
+      "الطراز الحديث للتعبئة و التغليف بتجهّز علب شحن وعلب بقفل ذاتي وصواني وعلب بيتزا وعلب عرض وكرتون مرن. بتدخل المقاس، بتراجع الخامة والطباعة على المعاينة، وفريق المبيعات برد بعرض سعر بعد مراجعة المواصفات.",
     heroPrimary: "افتح المصمم",
     heroSecondary: "شوف المنتجات",
     stats: [
@@ -171,7 +171,7 @@ export const copy = {
     kg: "الكمية بالكغم",
     kgHint: "الحد الأدنى التجريبي: ٢٥ كغم.",
     rollWidth: "عرض الرول بالسم (اختياري)",
-    aboutTitle: "باكورا بتشتغل على التغليف كجزء من تجربة المنتج",
+    aboutTitle: "الطراز الحديث للتعبئة و التغليف بتشتغل على التغليف كجزء من تجربة المنتج",
     aboutBody:
       "هالنسخة موقع عرض لطلب علب الكرتون حسب المقاس. الهدف إن الزبون يشوف قرار الخامة والمقاس قبل ما يحكي المبيعات، بدون ما يظهر السعر بشكل آلي.",
     aboutPoints: [
@@ -229,16 +229,16 @@ export const copy = {
       hint: "اسحب للتدوير، والعجلة للتكبير، والزر اليمين للتحريك. دبل كليك برجع الزاوية.",
     },
     seo: {
-      home: "باكورا | تصميم علب الكرتون وطلب السعر",
-      designer: "مصمّم علب الكرتون | باكورا",
-      products: "خطوط التغليف | باكورا",
-      flexible: "الكرتون المرن | باكورا",
-      about: "عن باكورا",
-      how: "طريقة الطلب | باكورا",
-      faq: "أسئلة قبل الطلب | باكورا",
-      blog: "ملاحظات الكرتون | باكورا",
-      contact: "تواصل مع المبيعات | باكورا",
-      requests: "طلبات الجهاز | باكورا",
+      home: "الطراز الحديث للتعبئة و التغليف | تصميم علب الكرتون وطلب السعر",
+      designer: "مصمّم علب الكرتون | الطراز الحديث للتعبئة و التغليف",
+      products: "خطوط التغليف | الطراز الحديث للتعبئة و التغليف",
+      flexible: "الكرتون المرن | الطراز الحديث للتعبئة و التغليف",
+      about: "عن الطراز الحديث للتعبئة و التغليف",
+      how: "طريقة الطلب | الطراز الحديث للتعبئة و التغليف",
+      faq: "أسئلة قبل الطلب | الطراز الحديث للتعبئة و التغليف",
+      blog: "ملاحظات الكرتون | الطراز الحديث للتعبئة و التغليف",
+      contact: "تواصل مع المبيعات | الطراز الحديث للتعبئة و التغليف",
+      requests: "طلبات الجهاز | الطراز الحديث للتعبئة و التغليف",
     },
   },
   en: {
@@ -261,7 +261,7 @@ export const copy = {
     heroKicker: "Made-to-measure packaging for Jordan and Palestine",
     heroTitle: "Design the carton, inspect it in 3D, then ask for a quote.",
     heroBody:
-      "Packora prepares shipping boxes, tuck-lock mailers, trays, pizza boxes, display packs, and flexible board. Enter a size, review board and print on the preview, and sales replies with a quote after checking the spec.",
+      "Modern Style Pack prepares shipping boxes, tuck-lock mailers, trays, pizza boxes, display packs, and flexible board. Enter a size, review board and print on the preview, and sales replies with a quote after checking the spec.",
     heroPrimary: "Open the designer",
     heroSecondary: "View products",
     stats: [
@@ -411,7 +411,7 @@ export const copy = {
     kg: "Quantity in kg",
     kgHint: "Demo minimum: 25 kg.",
     rollWidth: "Roll width in cm (optional)",
-    aboutTitle: "Packora treats packaging as part of the product experience",
+    aboutTitle: "Modern Style Pack treats packaging as part of the product experience",
     aboutBody:
       "This version is a quote site for made-to-measure cartons. The aim is to let a buyer inspect size and board choices before talking to sales, without showing an automatic price.",
     aboutPoints: [
@@ -469,16 +469,16 @@ export const copy = {
       hint: "Drag to rotate, scroll to zoom, right-drag to pan. Double-click resets the view.",
     },
     seo: {
-      home: "Packora | Carton design and quote requests",
-      designer: "Carton designer | Packora",
-      products: "Packaging lines | Packora",
-      flexible: "Flexible board | Packora",
-      about: "About Packora",
-      how: "How to order | Packora",
-      faq: "Questions before ordering | Packora",
-      blog: "Carton notes | Packora",
-      contact: "Talk to sales | Packora",
-      requests: "Device requests | Packora",
+      home: "MSP | Carton design and quote requests",
+      designer: "Carton designer | MSP",
+      products: "Packaging lines | MSP",
+      flexible: "Flexible board | MSP",
+      about: "About MSP",
+      how: "How to order | MSP",
+      faq: "Questions before ordering | MSP",
+      blog: "Carton notes | MSP",
+      contact: "Talk to sales | MSP",
+      requests: "Device requests | MSP",
     },
   },
 } as const;

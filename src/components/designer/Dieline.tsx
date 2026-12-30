@@ -137,7 +137,7 @@ export function downloadDieline(svg: SVGSVGElement | null) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "packora-dieline.svg";
+  link.download = "msp-dieline.svg";
   link.click();
   URL.revokeObjectURL(url);
 }

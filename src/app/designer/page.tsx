@@ -4,7 +4,7 @@ import { DesignerStudio } from "@/components/designer/DesignerStudio";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(
-  "مصمّم علب الكرتون | باكورا",
+  "مصمّم علب الكرتون | الطراز الحديث للتعبئة و التغليف",
   "عدّل نوع العلبة والمقاس والفلوت والطباعة، وراجع المجسّم قبل طلب السعر.",
 );
 
